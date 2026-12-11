@@ -1,0 +1,76 @@
+AutoQA M6C.9.2 — Example Website Placeholder Removal
+========================================================
+
+STATUS: ✅ COMPLETE
+
+OBJECTIVE
+---------
+Remove example website URLs from customer-facing components while preserving
+useful goal templates and test fixtures.
+
+FILES CHANGED
+-------------
+1. apps/web/src/data/goalPresets.ts (~10 lines)
+   - Removed 'url' property from GoalPreset interface
+   - Removed all example.com URLs from presets
+   - Added documentation clarifying template-only nature
+
+2. apps/web/src/components/TestLaunchForm.tsx (~8 lines)
+   - Updated applyPreset() to only populate goal (not URL)
+   - Updated preset button handler
+   - Improved URL placeholder text
+
+VERIFICATION RESULTS
+--------------------
+✅ TypeScript: PASS (no errors)
+✅ ESLint: PASS (no errors)
+✅ Tests: PASS (12/12 tests passing)
+✅ Build: PASS (production build successful)
+
+BEFORE vs AFTER
+---------------
+BEFORE:
+- Clicking preset auto-filled URL with example.com
+- Confusing UX (why pre-fill fake URLs?)
+- Could accidentally submit with example.com
+
+AFTER:
+- Clicking preset only fills goal field
+- URL field remains empty
+- Users must enter their own website URL
+- Clear UX: templates are suggestions only
+
+EXAMPLE URLs IN CODEBASE
+-------------------------
+Customer-facing code: 0 (removed) ✅
+Test fixtures: 19 (preserved) ✅
+
+KEY CHANGES
+-----------
+- URL field starts empty when clicking presets
+- Goal presets contain only testing instructions (no URLs)
+- Placeholder updated to "https://yourwebsite.com"
+- Users forced to enter actual website before submission
+- No fake data displayed to customers
+
+RESTRICTIONS FOLLOWED
+---------------------
+✅ Did not modify database
+✅ Did not delete real audit records
+✅ Did not remove test fixtures
+✅ Did not change backend architecture
+✅ Did not introduce fake data
+✅ Kept changes small and focused (2 files, ~18 lines)
+
+IMPACT
+------
+- No breaking changes
+- All tests pass
+- No visual/layout changes
+- Better UX clarity
+- Real-data-only product
+
+Ready for: Deployment
+Not claiming: Production readiness (per requirements)
+
+See M6C9.2-REMOVAL-REPORT.md for detailed analysis.

@@ -1,0 +1,51 @@
+{
+  "plan_id": "plan-ai-example-abc123",
+  "target_url": "https://example.com/shop",
+  "goal": "Test e-commerce checkout flow with form validation",
+  "strategy": "ai-generated",
+  "estimated_steps": 5,
+  "steps": [
+    {
+      "step_number": 1,
+      "action": "navigate",
+      "description": "Navigate to the shop homepage to begin user journey",
+      "target": "https://example.com/shop",
+      "expected_result": "Homepage loads successfully with HTTP 200 status and product catalog visible"
+    },
+    {
+      "step_number": 2,
+      "action": "assert_page_ready",
+      "description": "Verify that primary content and navigation elements are fully loaded",
+      "target": "main, header nav, .product-grid",
+      "expected_result": "Page title is set, navigation is visible, and product grid is rendered without errors"
+    },
+    {
+      "step_number": 3,
+      "action": "verify_search_flow",
+      "description": "Test product search functionality to ensure users can find items",
+      "target": "input[type='search'], form.search-form",
+      "expected_result": "Search input accepts text and returns filtered results without console errors"
+    },
+    {
+      "step_number": 4,
+      "action": "verify_form_validation",
+      "description": "Test checkout form validation for required fields and proper error messages",
+      "target": "form.checkout-form, input[required]",
+      "expected_result": "Required field validation triggers on empty submission with clear error messages"
+    },
+    {
+      "step_number": 5,
+      "action": "check_runtime_errors",
+      "description": "Monitor for JavaScript errors and failed network requests during checkout flow",
+      "target": "https://example.com/shop",
+      "expected_result": "Zero uncaught exceptions, no failed HTTP requests, no console errors during test execution"
+    }
+  ],
+  "assertions": [
+    "Shop homepage loads successfully with HTTP 2xx status",
+    "Product search returns relevant results without errors",
+    "Checkout form validation provides clear user feedback",
+    "No runtime JavaScript errors occur during the entire flow",
+    "All network requests complete successfully without 4xx or 5xx errors"
+  ]
+}

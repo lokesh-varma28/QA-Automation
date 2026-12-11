@@ -1,0 +1,66 @@
+
+node_modules/
+dist/
+build/
+.env
+.env.*
+!.env.example
+
+.venv/
+__pycache__/
+*.pyc
+
+playwright-report/
+test-results/
+
+coverage/
+.DS_Store
+*.tsbuildinfo
+services/automation-worker/artifacts/
+
+# Local-only test files
+submit_test.json
+worker-test-output.txt
+test-fixture-server.js
+
+# Environment templates excluded until deployment review
+.env.example
+
+# Local audit reports - excluded pending credential review
+DATABASE_ACTIVATION_SAFETY_REPORT.md
+DATABASE_ARCHITECTURE_REVIEW.md
+FINAL_INTEGRATION_REPORT.txt
+M6C10.15.1_TASK_B2_VERIFICATION_REPORT.md
+M6C10.15.2_SECURITY_HARDENING_REPORT.md
+M6C2_PRISMA_ENV_FIX_REPORT.md
+M6C9.1-SAMPLE-DATA-AUDIT-REPORT.md
+NVIDIA_AI_PLANNER_INTEGRATION_COMPLETE.md
+NVIDIA_NIM_CONFIG_SUMMARY.md
+PRISMA_PERSISTENCE_CODE_REVIEW.md
+PRISMA_PERSISTENCE_FIX_REPORT.md
+SECURITY_HARDENING_SUMMARY.md
+
+# Local environment files - never commit credentials
+.env
+.env.*
+**/.env
+**/.env.*
+
+# Keep environment templates private until reviewed
+.env.example
+
+# Editor and agent-local files
+.vscode/
+.idea/
+.agents/
+.claude/
+
+# Python generated files
+**/__pycache__/
+*.py[cod]
+
+# Local test and runtime artifacts
+*.log
+
+# Generated audit screenshots
+services/artifacts/

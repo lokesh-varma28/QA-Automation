@@ -1,0 +1,69 @@
+// Test schema using SQLite for integration tests
+// This is a copy of schema.prisma but using SQLite instead of PostgreSQL
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../node_modules/.prisma/client-test"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("TEST_DATABASE_URL")
+}
+
+model TestRun {
+  id          String   @id @default(cuid())
+  goal        String
+  targetUrl   String   @map("target_url")
+  status      String
+  createdAt   DateTime @default(now()) @map("created_at")
+  startedAt   DateTime? @map("started_at")
+  completedAt DateTime? @map("completed_at")
+  error       String?
+  
+  // Relations
+  steps       TestStep[]
+  assertions  TestAssertion[]
+
+  @@index([status])
+  @@index([createdAt])
+  @@map("test_runs")
+}
+
+model TestStep {
+  id          String   @id @default(cuid())
+  testRunId   String   @map("test_run_id")
+  stepNumber  Int      @map("step_number")
+  action      String
+  target      String?
+  value       String?
+  timestamp   DateTime @default(now())
+  status      String
+  error       String?
+  screenshot  String?
+  
+  // Relations
+  testRun     TestRun  @relation(fields: [testRunId], references: [id], onDelete: Cascade)
+
+  @@index([testRunId])
+  @@index([stepNumber])
+  @@map("test_steps")
+}
+
+model TestAssertion {
+  id          String   @id @default(cuid())
+  testRunId   String   @map("test_run_id")
+  type        String
+  expected    String
+  actual      String?
+  passed      Boolean
+  message     String?
+  timestamp   DateTime @default(now())
+  
+  // Relations
+  testRun     TestRun  @relation(fields: [testRunId], references: [id], onDelete: Cascade)
+
+  @@index([testRunId])
+  @@index([passed])
+  @@map("test_assertions")
+}

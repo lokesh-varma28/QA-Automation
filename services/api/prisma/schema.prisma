@@ -1,0 +1,80 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model TestRun {
+  id                  String    @id @default(cuid())
+  goal                String    @db.Text
+  targetUrl           String    @map("target_url") @db.VarChar(2048)
+  status              String    @db.VarChar(50)
+  createdAt           DateTime  @default(now()) @map("created_at")
+  updatedAt           DateTime  @updatedAt @map("updated_at")
+  plannedAt           DateTime? @map("planned_at")
+  queueDeadlineAt     DateTime? @map("queue_deadline_at")
+  startedAt           DateTime? @map("started_at")
+  executionDeadlineAt DateTime? @map("execution_deadline_at")
+  completedAt         DateTime? @map("completed_at")
+  error               String?   @db.Text
+  
+  // Complex nested structures as JSONB
+  plannerOutput       Json?     @map("planner_output")
+  executionResult     Json?     @map("execution_result")
+  statusHistory       Json      @default("[]") @map("status_history")
+  
+  // Relations
+  steps               TestStep[]
+  assertions          TestAssertion[]
+
+  @@index([status])
+  @@index([createdAt])
+  @@index([status, queueDeadlineAt])
+  @@index([status, executionDeadlineAt])
+  @@map("test_runs")
+}
+
+model TestStep {
+  id          String   @id @default(cuid())
+  testRunId   String   @map("test_run_id")
+  stepNumber  Int      @map("step_number")
+  action      String   @db.VarChar(100)
+  target      String?  @db.Text
+  value       String?  @db.Text
+  timestamp   DateTime @default(now())
+  status      String   @db.VarChar(50)
+  error       String?  @db.Text
+  screenshot  String?  @db.Text
+  
+  // Relations
+  testRun     TestRun  @relation(fields: [testRunId], references: [id], onDelete: Cascade)
+
+  @@index([testRunId])
+  @@index([stepNumber])
+  @@map("test_steps")
+}
+
+model TestAssertion {
+  id          String   @id @default(cuid())
+  testRunId   String   @map("test_run_id")
+  type        String   @db.VarChar(100)
+  expected    String   @db.Text
+  actual      String?  @db.Text
+  passed      Boolean
+  message     String?  @db.Text
+  timestamp   DateTime @default(now())
+  
+  // Relations
+  testRun     TestRun  @relation(fields: [testRunId], references: [id], onDelete: Cascade)
+
+  @@index([testRunId])
+  @@index([passed])
+  @@map("test_assertions")
+}
