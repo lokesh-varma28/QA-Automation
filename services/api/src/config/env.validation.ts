@@ -110,6 +110,7 @@ function validateProductionSecret(secret: string): boolean {
 
   const forbiddenPatterns = [
     /^\s+|\s+$/,
+    // oxlint-disable-next-line no-control-regex -- Reject control characters in secrets.
     /[\x00-\x1F\x7F]/,
     /placeholder/i,
     /example/i,

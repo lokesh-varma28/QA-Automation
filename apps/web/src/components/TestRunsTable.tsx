@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import type { TestRun, TestRunStatus } from '../types/qa.ts';
 import {
   extractHostname,
@@ -22,6 +22,7 @@ interface TestRunsTableProps {
   subtitle?: string;
   maxRows?: number;
   showSearchAndFilters?: boolean;
+  initialFilter?: 'all' | 'passed' | 'in-progress' | 'with-issues';
 }
 
 const STATUS_FILTERS: readonly {
@@ -50,9 +51,16 @@ export function TestRunsTable({
   subtitle = 'Live test runs retrieved from GET /api/v1/test-runs',
   maxRows,
   showSearchAndFilters = true,
+  initialFilter = 'all',
 }: TestRunsTableProps) {
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | TestRunStatus>('all');
+  const [categoryFilter, setCategoryFilter] = useState(initialFilter);
+
+  useEffect(() => {
+    setCategoryFilter(initialFilter);
+    setStatusFilter('all');
+  }, [initialFilter]);
 
   const statusCounts = useMemo(() => {
     const counts: Record<'all' | TestRunStatus, number> = {
@@ -73,6 +81,9 @@ export function TestRunsTable({
   const filteredRuns = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
     const list = runs.filter((run) => {
+      if (categoryFilter === 'passed' && run.status !== 'passed') return false;
+      if (categoryFilter === 'in-progress' && !['queued', 'planning', 'planned', 'running'].includes(run.status)) return false;
+      if (categoryFilter === 'with-issues' && !((run.status === 'passed' || run.status === 'failed') && (run.executionResult?.findingSummary?.total ?? 0) > 0)) return false;
       if (statusFilter !== 'all' && run.status !== statusFilter) {
         return false;
       }
@@ -90,7 +101,7 @@ export function TestRunsTable({
       );
     });
     return typeof maxRows === 'number' ? list.slice(0, maxRows) : list;
-  }, [runs, searchQuery, statusFilter, maxRows]);
+  }, [runs, searchQuery, statusFilter, categoryFilter, maxRows]);
 
   function renderBody() {
     if (status === 'loading') {
@@ -385,3 +396,5 @@ export function TestRunsTable({
     </section>
   );
 }
+
+

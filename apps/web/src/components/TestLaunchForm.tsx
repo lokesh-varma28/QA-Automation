@@ -22,6 +22,7 @@ interface TestLaunchFormProps {
   apiConnection: ApiConnectionState;
   onRefreshApiHealth: () => Promise<unknown>;
   onRunCreated?: (run: TestRun) => void;
+  isAuditActive: boolean;
   onInspectRun?: (runId: string) => void;
   onNavigateHistory?: () => void;
   onNavigateSettings?: () => void;
@@ -51,6 +52,7 @@ export function TestLaunchForm({
   apiConnection,
   onRefreshApiHealth,
   onRunCreated,
+  isAuditActive,
   onInspectRun,
   onNavigateHistory,
   onNavigateSettings,
@@ -60,6 +62,7 @@ export function TestLaunchForm({
   const [touched, setTouched] = useState<TouchedFields>(INITIAL_TOUCHED);
   const [hasSubmitted, setHasSubmitted] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const isFormLocked = isSubmitting || isAuditActive;
   const [createdRun, setCreatedRun] = useState<TestRun | null>(null);
   const [submitError, setSubmitError] = useState<SubmissionErrorState | null>(
     null,
@@ -84,7 +87,7 @@ export function TestLaunchForm({
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (isSubmitting) {
+    if (isFormLocked) {
       return;
     }
 
@@ -205,7 +208,7 @@ export function TestLaunchForm({
                 value={websiteUrl}
                 onChange={(e) => setWebsiteUrl(e.target.value)}
                 onBlur={() => markFieldTouched('websiteUrl')}
-                disabled={isSubmitting}
+                disabled={isFormLocked}
                 className={`input-control input-control--with-icon${urlError ? ' input-control--error' : ''}`}
                 aria-invalid={Boolean(urlError)}
                 aria-describedby={urlError ? 'website-url-error' : undefined}
@@ -232,7 +235,7 @@ export function TestLaunchForm({
               value={testGoal}
               onChange={(e) => setTestGoal(e.target.value)}
               onBlur={() => markFieldTouched('testGoal')}
-              disabled={isSubmitting}
+              disabled={isFormLocked}
               className={`input-control textarea-control${goalError ? ' input-control--error' : ''}`}
               aria-invalid={Boolean(goalError)}
               aria-describedby={goalError ? 'test-goal-error' : undefined}
@@ -251,7 +254,7 @@ export function TestLaunchForm({
                 key={preset.label}
                 type="button"
                 className="preset-chip"
-                disabled={isSubmitting}
+                disabled={isFormLocked}
                 onClick={() => applyPreset(preset.goal)}
                 aria-label={`Use ${preset.label} template`}
               >
@@ -276,7 +279,7 @@ export function TestLaunchForm({
               <button
                 type="submit"
                 className="btn btn--primary"
-                disabled={isSubmitting}
+                disabled={isFormLocked}
               >
                 {isSubmitting ? (
                   <RefreshIcon className="spinner" />
@@ -291,7 +294,7 @@ export function TestLaunchForm({
                   type="button"
                   className="btn btn--ghost"
                   onClick={handleReset}
-                  disabled={isSubmitting}
+                  disabled={isFormLocked}
                 >
                   Clear
                 </button>

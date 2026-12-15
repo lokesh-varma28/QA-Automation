@@ -42,7 +42,7 @@ export class PlannerClientService {
     request: DjangoPlannerRequest,
     testRunId?: string,
   ): Promise<DjangoPlannerResponse> {
-    const endpointUrl = `${this.config.baseUrl}/api/v1/planner/plan/`;
+    const endpointUrl = `${this.config.baseUrl}/api/v1/planner/ai-plan/`;
     const startedAt = Date.now();
 
     if (!this.config.sharedSecret) {

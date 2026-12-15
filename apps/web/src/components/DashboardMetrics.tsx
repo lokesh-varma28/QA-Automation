@@ -9,9 +9,10 @@ import {
 interface DashboardMetricsProps {
   summary: LiveDashboardSummary;
   status: 'loading' | 'success' | 'error';
+  onSelectMetric: (filter: 'all' | 'passed' | 'in-progress' | 'with-issues') => void;
 }
 
-export function DashboardMetrics({ summary, status }: DashboardMetricsProps) {
+export function DashboardMetrics({ summary, status, onSelectMetric }: DashboardMetricsProps) {
   const isLoading = status === 'loading';
   const isError = status === 'error';
 
@@ -53,7 +54,7 @@ export function DashboardMetrics({ summary, status }: DashboardMetricsProps) {
   return (
     <section aria-label="Website audit metrics" className="summary-grid">
       {cards.map((card) => (
-        <article key={card.key} className="metric-card">
+        <button type="button" key={card.key} className="metric-card metric-card-button" onClick={() => onSelectMetric(card.key === 'failed' ? 'with-issues' : card.key === 'in-progress' ? 'in-progress' : card.key === 'passed' ? 'passed' : 'all')} disabled={isLoading || isError}>
           <div className="metric-card-top">
             <span className="metric-label">{card.label}</span>
             <div className={`metric-icon ${card.iconClass}`}>{card.icon}</div>
@@ -75,8 +76,14 @@ export function DashboardMetrics({ summary, status }: DashboardMetricsProps) {
           <div className="metric-footer">
             <span>{isError ? 'Failed to load' : card.hint}</span>
           </div>
-        </article>
+        </button>
       ))}
     </section>
   );
 }
+
+
+
+
+
+

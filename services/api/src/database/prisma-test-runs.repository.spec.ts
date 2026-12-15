@@ -133,7 +133,8 @@ describe('PrismaTestRunsRepository', () => {
         assertions: [],
       };
 
-      vi.mocked(prismaService.testRun.create).mockResolvedValue(mockDbResult);
+      const createSpy = vi.spyOn(prismaService.testRun, 'create');
+      createSpy.mockResolvedValue(mockDbResult);
 
       const result = await repository.create(input);
 
@@ -153,7 +154,7 @@ describe('PrismaTestRunsRepository', () => {
         failedAt: null,
       });
 
-      expect(prismaService.testRun.create).toHaveBeenCalledWith(
+      expect(createSpy).toHaveBeenCalledWith(
         expect.objectContaining({
           data: expect.objectContaining({
             id: expect.any(String),
@@ -221,11 +222,13 @@ describe('PrismaTestRunsRepository', () => {
       };
 
       // Mock findUnique call to get statusHistory
-      vi.mocked(prismaService.testRun.findUnique).mockResolvedValue({
+      const findUniqueMock = vi.mocked(prismaService.testRun.findUnique);
+      findUniqueMock.mockResolvedValue({
         statusHistory: existingDbRecord.statusHistory,
       } as any);
       
-      vi.mocked(prismaService.testRun.update).mockResolvedValue(updatedDbRecord);
+      const updateMock = vi.mocked(prismaService.testRun.update);
+      updateMock.mockResolvedValue(updatedDbRecord);
 
       const result = await repository.updateStatus(testRunId, updateInput);
 
@@ -233,12 +236,12 @@ describe('PrismaTestRunsRepository', () => {
       expect(result.statusHistory).toHaveLength(2);
       expect(result.statusHistory[1]).toEqual(updateInput.statusTransition);
 
-      expect(prismaService.testRun.findUnique).toHaveBeenCalledWith({
+      expect(findUniqueMock).toHaveBeenCalledWith({
         where: { id: testRunId },
         select: { statusHistory: true },
       });
 
-      expect(prismaService.testRun.update).toHaveBeenCalledWith(
+      expect(updateMock).toHaveBeenCalledWith(
         expect.objectContaining({
           where: { id: testRunId },
           data: expect.objectContaining({
@@ -329,11 +332,13 @@ describe('PrismaTestRunsRepository', () => {
         assertions: [],
       };
 
-      vi.mocked(prismaService.testRun.findUnique).mockResolvedValue({
+      const findUniqueMock = vi.mocked(prismaService.testRun.findUnique);
+      findUniqueMock.mockResolvedValue({
         statusHistory: [{ status: 'queued', timestamp: '2026-11-28T10:00:00.000Z' }],
       } as any);
       
-      vi.mocked(prismaService.testRun.update).mockResolvedValue(updatedDbRecord);
+      const updateMock = vi.mocked(prismaService.testRun.update);
+      updateMock.mockResolvedValue(updatedDbRecord);
 
       const result = await repository.updateStatus(testRunId, updateInput);
 
@@ -341,7 +346,7 @@ describe('PrismaTestRunsRepository', () => {
       expect(result.plannerOutput).toEqual(plannerOutput);
       expect(result.plannedAt).toBe('2026-11-28T10:02:00.000Z');
 
-      expect(prismaService.testRun.update).toHaveBeenCalledWith(
+      expect(updateMock).toHaveBeenCalledWith(
         expect.objectContaining({
           data: expect.objectContaining({
             plannerOutput,
@@ -443,11 +448,13 @@ describe('PrismaTestRunsRepository', () => {
         assertions: [],
       };
 
-      vi.mocked(prismaService.testRun.findUnique).mockResolvedValue({
+      const findUniqueMock = vi.mocked(prismaService.testRun.findUnique);
+      findUniqueMock.mockResolvedValue({
         statusHistory: [{ status: 'queued', timestamp: '2026-11-28T10:00:00.000Z' }],
       } as any);
       
-      vi.mocked(prismaService.testRun.update).mockResolvedValue(updatedDbRecord);
+      const updateMock = vi.mocked(prismaService.testRun.update);
+      updateMock.mockResolvedValue(updatedDbRecord);
 
       const result = await repository.updateStatus(testRunId, updateInput);
 
@@ -457,7 +464,7 @@ describe('PrismaTestRunsRepository', () => {
       expect(result.executionResult?.findingSummary?.total).toBe(1);
       expect(result.completedAt).toBe('2026-11-28T10:04:00.000Z');
 
-      expect(prismaService.testRun.update).toHaveBeenCalledWith(
+      expect(updateMock).toHaveBeenCalledWith(
         expect.objectContaining({
           data: expect.objectContaining({
             executionResult,
@@ -471,7 +478,8 @@ describe('PrismaTestRunsRepository', () => {
       baseDbRecord: Record<string, any>,
       onUpdate?: (data: Record<string, unknown>) => void,
     ) => {
-      vi.mocked(prismaService.testRun.findUnique).mockResolvedValue({
+      const findUniqueMock = vi.mocked(prismaService.testRun.findUnique);
+      findUniqueMock.mockResolvedValue({
         statusHistory: baseDbRecord.statusHistory,
       } as any);
 
@@ -670,7 +678,8 @@ describe('PrismaTestRunsRepository', () => {
         assertions: [],
       };
 
-      vi.mocked(prismaService.testRun.findUnique).mockResolvedValue({
+      const findUniqueMock = vi.mocked(prismaService.testRun.findUnique);
+      findUniqueMock.mockResolvedValue({
         statusHistory: baseDbRecord.statusHistory,
       } as any);
       vi.mocked(prismaService.testRun.update).mockImplementation((({ data }: any) => {
@@ -703,7 +712,7 @@ describe('PrismaTestRunsRepository', () => {
         }),
       );
 
-      vi.mocked(prismaService.testRun.findUnique).mockResolvedValue({
+      findUniqueMock.mockResolvedValue({
         ...baseDbRecord,
       } as any);
       const readBack = await repository.findById(testRunId);
@@ -3117,3 +3126,5 @@ describe('PrismaTestRunsRepository', () => {
     });
   });
 });
+
+

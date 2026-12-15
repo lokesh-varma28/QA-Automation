@@ -1,4 +1,4 @@
-import {
+﻿import {
   StandardSchemaValidationPipe,
   type INestApplication,
 } from '@nestjs/common';
@@ -9,8 +9,12 @@ export function configureApp(app: INestApplication): void {
   app.useGlobalPipes(new StandardSchemaValidationPipe());
 
   const configService = app.get(ConfigService, { strict: false });
-  const corsOrigin =
-    configService?.get<string>('CORS_ORIGIN') ?? 'http://localhost:5173';
+  const corsOrigin = (
+    configService?.get<string>('CORS_ORIGIN') ?? 'http://localhost:5173'
+  )
+    .split(',')
+    .map((origin) => origin.trim())
+    .filter(Boolean);
 
   app.enableCors({
     origin: corsOrigin,

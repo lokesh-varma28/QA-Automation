@@ -4,12 +4,10 @@ import { Prisma } from '@prisma/client';
 import { PrismaService } from './prisma.service.js';
 import {
   assertValidTerminalTransitionInput,
-  isNonTerminalTestRunStatus,
   isTerminalTestRunStatus,
   type CreateTestRunPersistenceInput,
   type FindExpiredPlannedRunsInput,
   type FindExpiredRunningRunsInput,
-  type NonTerminalTestRunStatus,
   type NonTerminalTransitionPersistenceInput,
   type StartExecutionPersistenceInput,
   type StartExecutionResult,

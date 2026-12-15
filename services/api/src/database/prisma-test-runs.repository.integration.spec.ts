@@ -253,7 +253,7 @@ describe('PrismaTestRunsRepository Integration Tests', () => {
           },
         ];
 
-        const created = await Promise.all(inputs.map((input) => repository.create(input)));
+        await Promise.all(inputs.map((input) => repository.create(input)));
 
         const all = await repository.findAll();
 

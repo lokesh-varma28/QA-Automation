@@ -15,6 +15,8 @@ import { ReportsView } from './views/ReportsView.tsx';
 import { SettingsView } from './views/SettingsView.tsx';
 import { TestHistoryView } from './views/TestHistoryView.tsx';
 
+type AuditListFilter = 'all' | 'passed' | 'in-progress' | 'with-issues';
+
 const VALID_ROUTES: readonly NavRoute[] = [
   'dashboard',
   'new-test',
@@ -45,11 +47,13 @@ function parseHashState(): { route: NavRoute; runId: string | null } {
 export function App() {
   const [initialHash] = useState(() => parseHashState());
   const [activeRoute, setActiveRoute] = useState<NavRoute>(initialHash.route);
+  const [historyFilter, setHistoryFilter] = useState<AuditListFilter>('all');
   const [autoPollHealth, setAutoPollHealth] = useState(true);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [selectedRunId, setSelectedRunId] = useState<string | null>(
     initialHash.runId,
   );
+  const [activeAuditRunId, setActiveAuditRunId] = useState<string | null>(null);
 
   const { connection, refresh: refreshHealth } = useApiHealth(autoPollHealth);
   const {
@@ -92,13 +96,33 @@ export function App() {
     [refreshRuns],
   );
 
+  const handleSelectMetric = useCallback((filter: AuditListFilter) => {
+    setHistoryFilter(filter);
+    navigateTo('history');
+  }, [navigateTo]);
+
   const handleRunCreated = useCallback(
     (run: TestRun) => {
+      setActiveAuditRunId(run.id);
       upsertRun(run);
       void refreshRuns({ background: true });
     },
     [upsertRun, refreshRuns],
   );
+
+  useEffect(() => {
+    if (!activeAuditRunId) {
+      return;
+    }
+
+    const activeRun = runs.find((run) => run.id === activeAuditRunId);
+    if (activeRun?.status !== 'passed' && activeRun?.status !== 'failed') {
+      return;
+    }
+
+    setSelectedRunId(activeAuditRunId);
+    setActiveAuditRunId(null);
+  }, [runs, activeAuditRunId]);
 
   const handleOpenRunDetails = useCallback((runId: string) => {
     setSelectedRunId(runId);
@@ -150,6 +174,7 @@ export function App() {
               onRefreshRuns={handleRefreshRuns}
               onSelectRun={handleOpenRunDetails}
               onNavigate={navigateTo}
+              onSelectMetric={handleSelectMetric}
             />
           ) : null}
 
@@ -158,6 +183,7 @@ export function App() {
               apiConnection={connection}
               onRefreshHealth={refreshHealth}
               onRunCreated={handleRunCreated}
+              isAuditActive={activeAuditRunId !== null}
               onSelectRun={handleOpenRunDetails}
               onNavigate={navigateTo}
             />
@@ -172,6 +198,7 @@ export function App() {
               onRefreshRuns={handleRefreshRuns}
               onSelectRun={handleOpenRunDetails}
               onNavigate={navigateTo}
+              initialFilter={historyFilter}
             />
           ) : null}
 
@@ -203,3 +230,7 @@ export function App() {
 }
 
 export default App;
+
+
+
+

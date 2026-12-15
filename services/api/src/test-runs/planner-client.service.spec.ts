@@ -111,7 +111,7 @@ describe('PlannerClientService', () => {
       });
 
       expect(post).toHaveBeenCalledWith(
-        'http://127.0.0.1:8000/api/v1/planner/plan/',
+        'http://127.0.0.1:8000/api/v1/planner/ai-plan/',
         {
           target_url: 'https://example.com/',
           goal: 'Verify user login flow',
@@ -205,7 +205,7 @@ describe('PlannerClientService', () => {
   });
 
   describe('valid planner responses', () => {
-    it('calls Django POST /api/v1/planner/plan/ with expected payload and validates deterministic response', async () => {
+    it('calls Django POST /api/v1/planner/ai-plan/ with expected payload and validates AI planner response', async () => {
       const post = vi.fn().mockReturnValue(of({ data: validDjangoResponse }));
       const client = createClient(post, 3000);
 
@@ -218,7 +218,7 @@ describe('PlannerClientService', () => {
       );
 
       expect(post).toHaveBeenCalledWith(
-        'http://127.0.0.1:8000/api/v1/planner/plan/',
+        'http://127.0.0.1:8000/api/v1/planner/ai-plan/',
         {
           target_url: 'https://example.com/',
           goal: 'Verify user login flow',

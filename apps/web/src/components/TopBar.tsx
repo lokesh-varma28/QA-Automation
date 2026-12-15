@@ -1,4 +1,4 @@
-import type { ApiConnectionState, NavRoute } from '../types/qa.ts';
+﻿import type { ApiConnectionState, NavRoute } from '../types/qa.ts';
 import { MenuIcon, RefreshIcon } from './Icons.tsx';
 
 interface TopBarProps {
@@ -41,10 +41,10 @@ export function TopBar({
 
   const apiPillLabel =
     apiConnection.status === 'connected'
-      ? `API Connected${apiConnection.latencyMs ? ` · ${apiConnection.latencyMs}ms` : ''}`
+      ? `AutoQA Ready${apiConnection.latencyMs ? ` · ${apiConnection.latencyMs}ms` : ''}`
       : apiConnection.status === 'loading'
         ? 'Checking...'
-        : 'API Offline';
+        : 'Service unavailable';
 
   return (
     <header className="topbar">
@@ -84,14 +84,16 @@ export function TopBar({
           className="btn btn--sm"
           onClick={onRefreshHealth}
           disabled={apiConnection.status === 'loading'}
-          aria-label="Refresh API health check"
+          aria-label="Refresh service status"
         >
           <RefreshIcon
             className={apiConnection.status === 'loading' ? 'spinner' : undefined}
           />
-          Check Health
+          Refresh Status
         </button>
       </div>
     </header>
   );
 }
+
+

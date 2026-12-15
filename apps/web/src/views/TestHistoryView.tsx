@@ -9,6 +9,7 @@ interface TestHistoryViewProps {
   onRefreshRuns: () => void;
   onSelectRun: (runId: string) => void;
   onNavigate: (route: NavRoute) => void;
+  initialFilter: 'all' | 'passed' | 'in-progress' | 'with-issues';
 }
 
 export function TestHistoryView({
@@ -19,6 +20,7 @@ export function TestHistoryView({
   onRefreshRuns,
   onSelectRun,
   onNavigate,
+  initialFilter,
 }: TestHistoryViewProps) {
   return (
     <TestRunsTable
@@ -31,7 +33,11 @@ export function TestHistoryView({
       onCreateNew={() => onNavigate('new-test')}
       title="Audit History"
       subtitle="All website audits with their results, findings, and execution details."
+      initialFilter={initialFilter}
       showSearchAndFilters
     />
   );
 }
+
+
+

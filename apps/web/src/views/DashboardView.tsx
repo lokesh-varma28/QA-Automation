@@ -21,6 +21,7 @@ interface DashboardViewProps {
   onRefreshRuns: () => void;
   onSelectRun: (runId: string) => void;
   onNavigate: (route: NavRoute) => void;
+  onSelectMetric: (filter: 'all' | 'passed' | 'in-progress' | 'with-issues') => void;
 }
 
 export function DashboardView({
@@ -31,6 +32,7 @@ export function DashboardView({
   onRefreshRuns,
   onSelectRun,
   onNavigate,
+  onSelectMetric,
 }: DashboardViewProps) {
   const liveSummary = computeLiveDashboardSummary(runs);
   
@@ -77,7 +79,7 @@ export function DashboardView({
 
   // Calculate severity distribution
   const severityData = runs.reduce((acc, run) => {
-    if (run.executionResult?.findingSummary) {
+    if ((run.status === 'passed' || run.status === 'failed') && run.executionResult?.findingSummary) {
       const { bySeverity } = run.executionResult.findingSummary;
       acc.critical += bySeverity.critical || 0;
       acc.high += bySeverity.high || 0;
@@ -151,7 +153,7 @@ export function DashboardView({
       </section>
 
       {/* Overview Metrics */}
-      <DashboardMetrics summary={liveSummary} status={runsStatus} />
+      <DashboardMetrics summary={liveSummary} status={runsStatus} onSelectMetric={onSelectMetric} />
 
       {/* Main Content Grid - Recent Audits + Sidebar Panels */}
       <div className="dashboard-main-grid">
@@ -315,3 +317,6 @@ export function DashboardView({
     </>
   );
 }
+
+
+

@@ -6,6 +6,7 @@ interface NewTestViewProps {
   apiConnection: ApiConnectionState;
   onRefreshHealth: () => Promise<unknown>;
   onRunCreated: (run: TestRun) => void;
+  isAuditActive: boolean;
   onSelectRun: (runId: string) => void;
   onNavigate: (route: NavRoute) => void;
 }
@@ -14,6 +15,7 @@ export function NewTestView({
   apiConnection,
   onRefreshHealth,
   onRunCreated,
+  isAuditActive,
   onSelectRun,
   onNavigate,
 }: NewTestViewProps) {
@@ -23,6 +25,7 @@ export function NewTestView({
         apiConnection={apiConnection}
         onRefreshApiHealth={onRefreshHealth}
         onRunCreated={onRunCreated}
+        isAuditActive={isAuditActive}
         onInspectRun={onSelectRun}
         onNavigateHistory={() => onNavigate('history')}
         onNavigateSettings={() => onNavigate('settings')}

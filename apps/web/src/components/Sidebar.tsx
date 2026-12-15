@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+﻿import type { ReactNode } from 'react';
 import type { ApiConnectionState, NavRoute } from '../types/qa.ts';
 import {
   BrandShieldIcon,
@@ -44,10 +44,10 @@ export function Sidebar({
 
   const healthLabel =
     apiConnection.status === 'connected'
-      ? 'Healthy'
+      ? 'Ready'
       : apiConnection.status === 'loading'
         ? 'Checking...'
-        : 'Offline';
+        : 'Connection issue';
 
   return (
     <>
@@ -109,7 +109,7 @@ export function Sidebar({
         <div className="sidebar-footer">
           <div className="sidebar-health-card">
             <div className="sidebar-health-row">
-              <span className="sidebar-health-title">NestJS API</span>
+              <span className="sidebar-health-title">AutoQA Status</span>
               <span
                 className={`api-pill api-pill--${apiConnection.status}`}
                 style={{ padding: '2px 8px', fontSize: 11 }}
@@ -127,8 +127,8 @@ export function Sidebar({
             </div>
             <div className="sidebar-health-meta mono">
               {apiConnection.data
-                ? `${apiConnection.data.application} v${apiConnection.data.version}`
-                : 'GET /api/v1/health'}
+                ? 'Website monitoring is active'
+                : 'Checking workspace connection...'}
             </div>
           </div>
         </div>
@@ -136,3 +136,4 @@ export function Sidebar({
     </>
   );
 }
+

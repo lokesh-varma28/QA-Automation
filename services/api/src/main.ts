@@ -1,6 +1,7 @@
 import { ShutdownSignal, type INestApplication } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { NestFactory } from '@nestjs/core';
+import type { NestExpressApplication } from '@nestjs/platform-express';
 import { realpathSync, statSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -56,7 +57,8 @@ export function isMainEntrypoint(
  * Creates, configures, and starts the AutoQA NestJS HTTP application with OS shutdown hooks enabled.
  */
 export async function bootstrap(): Promise<INestApplication> {
-  const app = await NestFactory.create(AppModule);
+  const app = await NestFactory.create<NestExpressApplication>(AppModule, { bodyParser: false });
+  app.useBodyParser('json', { limit: '1mb' });
   configureApp(app);
   app.enableShutdownHooks([...SHUTDOWN_SIGNALS]);
 

@@ -375,7 +375,7 @@ REQUIRED JSON STRUCTURE:
       "step_number": 1,
       "action": "<navigate|assert_page_ready|check_runtime_errors>",
       "description": "Brief step description (max 500 chars)",
-      "target": "CSS selector or URL (max 2048 chars)",
+      "target": "{target_url} (use this exact URL for every step)",
       "expected_result": "What should happen (max 500 chars)"
     }}
   ],
@@ -385,7 +385,7 @@ REQUIRED JSON STRUCTURE:
 SECURITY RULES:
 - Use ONLY the three worker-supported actions listed above
 - Never include JavaScript code in targets
-- Never use external URLs in targets (only CSS selectors or the target_url)
+- Every step target must be the exact supplied target_url; never use CSS selectors or external URLs
 - Maximum {max_steps} steps
 - Descriptions, expected_result: max 500 characters
 - Target: max 2048 characters

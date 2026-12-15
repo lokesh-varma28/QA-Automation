@@ -29,14 +29,20 @@ export function useTestRuns() {
 
   const abortControllerRef = useRef<AbortController | null>(null);
   const hasLoadedOnceRef = useRef(false);
+  const requestInFlightRef = useRef(false);
 
   const refresh = useCallback(
     async (
       options: RefreshOptions = {},
     ): Promise<TestRunListResponse | null> => {
+      if (options.background === true && requestInFlightRef.current) {
+        return null;
+      }
+
       abortControllerRef.current?.abort();
       const controller = new AbortController();
       abortControllerRef.current = controller;
+      requestInFlightRef.current = true;
 
       const useBackgroundLoading =
         options.background === true && hasLoadedOnceRef.current;
@@ -80,6 +86,11 @@ export function useTestRuns() {
           httpStatus,
         }));
         return null;
+      } finally {
+        if (abortControllerRef.current === controller) {
+          requestInFlightRef.current = false;
+          abortControllerRef.current = null;
+        }
       }
     },
     [],

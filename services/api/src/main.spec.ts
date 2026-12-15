@@ -73,6 +73,10 @@ function createMockApplication(
     callOrder.push(`useGlobalPipes:${pipes.length}`);
     return mockApp;
   });
+  const useBodyParser = vi.fn((...args: unknown[]) => {
+    callOrder.push('useBodyParser:' + JSON.stringify(args));
+    return mockApp;
+  });
   const enableCors = vi.fn((options?: unknown) => {
     callOrder.push(`enableCors:${JSON.stringify(options ?? null)}`);
   });
@@ -95,6 +99,7 @@ function createMockApplication(
   );
 
   const mockApp = {
+    useBodyParser,
     setGlobalPrefix,
     useGlobalPipes,
     enableCors,
@@ -104,6 +109,7 @@ function createMockApplication(
   } as unknown as INestApplication;
 
   return {
+    useBodyParser,
     mockApp,
     callOrder,
     setGlobalPrefix,
@@ -142,6 +148,7 @@ describe('API bootstrap and OS shutdown hooks (main.ts)', () => {
         callOrder,
         setGlobalPrefix,
         useGlobalPipes,
+        useBodyParser,
         enableCors,
         enableShutdownHooks,
         listen,
@@ -156,7 +163,7 @@ describe('API bootstrap and OS shutdown hooks (main.ts)', () => {
 
       expect(returnedApp).toBe(mockApp);
       expect(createSpy).toHaveBeenCalledOnce();
-      expect(createSpy).toHaveBeenCalledWith(AppModule);
+      expect(createSpy).toHaveBeenCalledWith(AppModule, { bodyParser: false });
 
       expect(enableShutdownHooks).toHaveBeenCalledOnce();
       const [configuredSignals] = enableShutdownHooks.mock.calls[0];
@@ -167,13 +174,14 @@ describe('API bootstrap and OS shutdown hooks (main.ts)', () => {
       expect(configuredSignals).toContain('SIGINT');
       expect(configuredSignals).toContain('SIGTERM');
 
+      expect(useBodyParser).toHaveBeenCalledWith('json', { limit: '1mb' });
       expect(setGlobalPrefix).toHaveBeenCalledWith('api/v1');
       expect(useGlobalPipes).toHaveBeenCalledOnce();
       expect(useGlobalPipes.mock.calls[0][0]).toBeInstanceOf(
         StandardSchemaValidationPipe,
       );
       expect(enableCors).toHaveBeenCalledWith({
-        origin: 'http://localhost:5173',
+        origin: ['http://localhost:5173'],
       });
       expect(listen).toHaveBeenCalledWith(4000);
       expect(logSpy).toHaveBeenCalledWith(
@@ -181,9 +189,10 @@ describe('API bootstrap and OS shutdown hooks (main.ts)', () => {
       );
 
       expect(callOrder).toEqual([
+        'useBodyParser:["json",{\"limit":\"1mb\"}]',
         'setGlobalPrefix:api/v1',
         'useGlobalPipes:1',
-        'enableCors:{"origin":"http://localhost:5173"}',
+        'enableCors:{"origin":["http://localhost:5173"]}',
         'enableShutdownHooks:SIGINT,SIGTERM',
         'listen:4000',
       ]);
@@ -202,7 +211,7 @@ describe('API bootstrap and OS shutdown hooks (main.ts)', () => {
       await bootstrap();
 
       expect(enableCors).toHaveBeenCalledWith({
-        origin: 'https://app.autoqa.example',
+        origin: ['https://app.autoqa.example'],
       });
       expect(enableShutdownHooks).toHaveBeenCalledWith([...SHUTDOWN_SIGNALS]);
       expect(listen).toHaveBeenCalledWith(4567);
@@ -480,3 +489,11 @@ describe('API bootstrap and OS shutdown hooks (main.ts)', () => {
     );
   });
 });
+
+
+
+
+
+
+
+

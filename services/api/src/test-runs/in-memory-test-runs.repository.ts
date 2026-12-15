@@ -3,12 +3,10 @@ import { Injectable } from '@nestjs/common';
 import { cloneTestRunRecord } from './dto/test-run-response.dto.js';
 import {
   assertValidTerminalTransitionInput,
-  isNonTerminalTestRunStatus,
   isTerminalTestRunStatus,
   type CreateTestRunPersistenceInput,
   type FindExpiredPlannedRunsInput,
   type FindExpiredRunningRunsInput,
-  type NonTerminalTestRunStatus,
   type NonTerminalTransitionPersistenceInput,
   type StartExecutionPersistenceInput,
   type StartExecutionResult,

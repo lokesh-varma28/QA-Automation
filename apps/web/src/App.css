@@ -582,6 +582,25 @@
   transition: border-color 0.15s ease;
 }
 
+.metric-card-button {
+  width: 100%;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  appearance: none;
+}
+
+.metric-card-button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.metric-card-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+
 .metric-card:hover {
   border-color: var(--border-default);
 }
@@ -2348,3 +2367,4 @@
     align-items: flex-start;
   }
 }
+
