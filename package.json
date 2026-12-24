@@ -8,7 +8,8 @@
     "dev:worker": "pnpm --dir services/automation-worker dev",
     "db:validate": "node services/api/node_modules/prisma/build/index.js validate --schema services/api/prisma/schema.prisma",
     "db:generate": "node services/api/node_modules/prisma/build/index.js generate --schema services/api/prisma/schema.prisma",
-    "db:studio": "node services/api/node_modules/prisma/build/index.js studio --schema services/api/prisma/schema.prisma"
+    "db:studio": "node services/api/node_modules/prisma/build/index.js studio --schema services/api/prisma/schema.prisma",
+    "build": "pnpm --filter web build"
   },
   "dependencies": {
     "pg": "^8.23.1"

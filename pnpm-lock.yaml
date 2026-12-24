@@ -295,6 +295,9 @@ importers:
       '@vitest/coverage-v8':
         specifier: ^4.1.2
         version: 4.1.12(vitest@4.1.12)
+      dotenv:
+        specifier: ^16.6.1
+        version: 16.6.1
       oxlint:
         specifier: ^1.58.0
         version: 1.95.0(oxlint-tsgolint@7.0.2009)
@@ -313,6 +316,9 @@ importers:
       supertest:
         specifier: ^7.0.0
         version: 7.3.2(supports-color@7.2.0)
+      tsx:
+        specifier: ^4.23.15
+        version: 4.23.15
       typescript:
         specifier: ^6.0.2
         version: 6.0.3
